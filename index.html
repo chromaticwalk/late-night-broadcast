@@ -213,7 +213,7 @@ box(.35,2.1,.04,3.8,1.05,-3.88,wd);box(.35,2.1,.04,3.8,1.05,-2.52,wd);box(.02,2.
 [.02,.5,.95,1.4,1.85,2.1].forEach(y=>box(.35,.03,1.4,3.8,y,-3.2,wd));
 function stand(y0,z0,z1,w0,w1,h0,h1,d,cols){for(let z=z0;z<z1;){const w=w0+Math.random()*(w1-w0),h=h0+Math.random()*(h1-h0);box(d,h,w,3.95-d/2,y0+h/2,z+w/2,cols[Math.random()*cols.length|0]);z+=w+.003}}
 const bc=[0x7a2a2a,0x2a4a6a,0x3a5a3a,0xc8b070,0x4a3a5a,0x222222,0xa0602a],vc=[0x222222,0x8a2a2a,0xd8c8a0,0x2a4a6a,0x555555,0xb08a2a,0x3a2a4a],cc=[0xdd4444,0x4488dd,0xeeee55,0x44cc88,0xeeeeee,0xdd7733,0x9955cc];
-const TITLES=["Kritik der reinen Vernunft", "Meditations", "Sein und Zeit", "Tractatus Logico-Philosophicus", "Also sprach Zarathustra", "The Republic", "Nicomachean Ethics", "Leviathan", "Discours de la méthode", "Ethica", "Phänomenologie des Geistes", "Le Mythe de Sisyphe", "Beyond Good and Evil", "L'Être et le néant", "De Rerum Natura", "Meditationes de prima philosophia", "Summa Theologiae", "Aeneis", "De Officiis", "Confessiones", "Πολιτεία", "One Hundred Years of Solitude", "Ulysses", "Der Prozess", "Invisible Man", "Beloved", "Blood Meridian", "Infinite Jest", "Things Fall Apart", "Mrs Dalloway", "Lolita", "Мастер и Маргарита", "Преступление и наказание", "Ficciones", "Il Gattopardo", "La Divina Commedia", "L'Étranger", "À la recherche du temps perdu", "Les Fleurs du mal", "Voyage au bout de la nuit", "Une si longue lettre", "Cien años de soledad", "Don Quijote de la Mancha", "Rayuela", "Pedro Páramo", "El Aleph", "भगवद्गीता", "अर्थशास्त्रम्", "योगसूत्र", "ऋग्वेद", "मेघदूतम्", "ألف ليلة وليلة", "المقدمة", "كليلة ودمنة", "موسم الهجرة إلى الشمال", "شاهنامه", "گلستان", "بوف کور", "دیوان حافظ", "مثنوی معنوی", "道德經", "紅樓夢", "論語", "莊子", "西遊記", "源氏物語", "吾輩は猫である", "雪国", "徒然草", "羅生門", "ፍቅር እስከ መቃብር", "Rosa Mistika", "Kinjeketile", "Chaka", "Seitsemän veljestä", "Tuntematon sotilas", "Kalevala", "Täällä Pohjantähden alla", "Kürk Mantolu Madonna"];
+const TITLES=["Kritik der reinen Vernunft", "Meditations", "Sein und Zeit", "Tractatus Logico-Philosophicus", "Also sprach Zarathustra", "The Republic", "Nicomachean Ethics", "Leviathan", "Discours de la méthode", "Ethica", "Phänomenologie des Geistes", "Le Mythe de Sisyphe", "Beyond Good and Evil", "L'Être et le néant", "De Rerum Natura", "Meditationes de prima philosophia", "Summa Theologiae", "Aeneis", "De Officiis", "Confessiones", "Πολιτεία", "One Hundred Years of Solitude", "Ulysses", "Der Prozess", "Invisible Man", "Beloved", "Blood Meridian", "Infinite Jest", "Things Fall Apart", "Mrs Dalloway", "Мастер и Маргарита", "Преступление и наказание", "Ficciones", "Il Gattopardo", "La Divina Commedia", "L'Étranger", "À la recherche du temps perdu", "Les Fleurs du mal", "Voyage au bout de la nuit", "Une si longue lettre", "Cien años de soledad", "Don Quijote de la Mancha", "Rayuela", "Pedro Páramo", "El Aleph", "भगवद्गीता", "अर्थशास्त्रम्", "योगसूत्र", "ऋग्वेद", "मेघदूतम्", "ألف ليلة وليلة", "المقدمة", "كليلة ودمنة", "موسم الهجرة إلى الشمال", "شاهنامه", "گلستان", "بوف کور", "دیوان حافظ", "مثنوی معنوی", "道德經", "紅樓夢", "論語", "莊子", "西遊記", "源氏物語", "吾輩は猫である", "雪国", "徒然草", "羅生門", "ፍቅር እስከ መቃብር", "Rosa Mistika", "Kinjeketile", "Chaka", "Seitsemän veljestä", "Tuntematon sotilas", "Kalevala", "Täällä Pohjantähden alla", "Kürk Mantolu Madonna"];
 const BT=TITLES.slice().sort(()=>Math.random()-.5);let bi=0;
 function spineTex(txt,col){const q=document.createElement("canvas");q.width=48;q.height=256;const g=q.getContext("2d");g.fillStyle="#"+col.toString(16).padStart(6,"0");g.fillRect(0,0,48,256);
  const lum=.3*(col>>16&255)+.59*(col>>8&255)+.11*(col&255);g.fillStyle=lum>120?"#1a1208":"#e8dcb8";g.fillRect(0,8,48,3);g.fillRect(0,245,48,3);
@@ -353,6 +353,7 @@ if(TOUCH){
  mkb("F",126,34,56,()=>fAct());
  mkb("Q",126,100,56,()=>qAct());
  mkb("R",26,160,56,()=>rAct());
+ mkb("K",196,84,56,()=>kickAim());
  let jid=null,lid=null,lx=0,ly=0,lt=0,lmv=0;
  const jmove=t=>{const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=(t.clientX-cx)/(r.width/2),dy=(t.clientY-cy)/(r.height/2);const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}jk.style.transform="translate("+dx*44+"px,"+dy*44+"px)";keys.KeyW=dy<-.35?1:0;keys.KeyS=dy>.35?1:0;keys.KeyA=dx<-.35?1:0;keys.KeyD=dx>.35?1:0};
  const jend=()=>{jid=null;jk.style.transform="";keys.KeyW=keys.KeyS=keys.KeyA=keys.KeyD=0};
@@ -373,7 +374,7 @@ function fAct(){if(!started)return;if(CARRY)dropCarry();else if(!pose&&!TL&&!BK.
 function qAct(){if(!started)return;if(BASS.held&&!BK.st&&!TL)bassKey(1);else bookPut()}
 function rAct(){if(started&&BASS.held&&!TL)bassStyle()}
 let iaCur=null,near=false,nearF=false,nearZ=false,fOpen=false,fAng=0,zOpen=false,zAng=0;
-function use(){if(!started)return;if(BK.st&&!iaCur){bookAct();return}if(pose===2){standUp();return}if(iaCur){iaCur.act();return}if(CARRY&&useHeld())return;if(nearF){if(nearZ)zOpen=!zOpen;else fOpen=!fOpen;burst=.35;return}if(!near)return;changeCh()}
+function use(){if(!started)return;if(typeof kickAim==="function"&&!iaCur&&kickAim(1))return;if(BK.st&&!iaCur){bookAct();return}if(pose===2){standUp();return}if(iaCur){iaCur.act();return}if(CARRY&&useHeld())return;if(nearF){if(nearZ)zOpen=!zOpen;else fOpen=!fOpen;burst=.35;return}if(!near)return;changeCh()}
 function changeCh(){visited[ch]=1;ch=(ch+1)%(unlocked?NC+2:NC+1);burst=.5;glitch=1e9;setTimeout(()=>glitch=0,120);
  if(!unlocked&&Object.keys(visited).length>=6){unlocked=true;t0=clk.elapsedTime}
  if(ch===NC+1)fig0=clk.elapsedTime}
@@ -723,6 +724,58 @@ const POOL=["It is a truth universally acknowledged, that a single man in posses
 "The most merciful thing in the world, I think, is the inability of the human mind to correlate all its contents. We live on a placid island of ignorance in the midst of black seas of infinity, and it was not meant that we should voyage far. The sciences, each straining in its own direction, have hitherto harmed us little; but some day the piecing together of dissociated knowledge will open up such terrifying vistas of reality.",
 "I am a sick man. I am a spiteful man. I am an unattractive man. I believe my liver is diseased. However, I know nothing at all about my disease, and do not know for certain what ails me. I don't consult a doctor for it, and never have, though I have a respect for medicine and doctors.",
 "You will rejoice to hear that no disaster has accompanied the commencement of an enterprise which you have regarded with such evil forebodings. I arrived here yesterday, and my first task is to assure my dear sister of my welfare and increasing confidence in the success of my undertaking. I am already far north of London, and as I walk in the streets of Petersburgh, I feel a cold northern breeze play upon my cheeks."];
+Object.assign(PAS,{
+"Sein und Zeit":"Wir sind, und doch wissen wir nicht, was es heißt, zu sein. Das Seiende, das wir je selbst sind, fragt nach seinem eigenen Sein, und in dieser Frage zeigt es sich zuerst. Man muss die Frage von neuem stellen, langsam, und darf sich nicht mit dem Gerede zufriedengeben.",
+"Phänomenologie des Geistes":"Das Wahre ist das Ganze. Das Ganze aber ist nur das durch seine Entwicklung sich vollendende Wesen. Das Bewusstsein prüft sich an seinem Gegenstand, und indem es ihn prüft, verwandelt sich beides, der Gegenstand und das Wissen von ihm.",
+"Le Mythe de Sisyphe":"Il faut imaginer Sisyphe heureux. Chaque grain de cette pierre, chaque éclat minéral de cette montagne pleine de nuit forme à lui seul un monde. La lutte elle-même vers les sommets suffit à remplir un cœur d'homme.",
+"Beyond Good and Evil":"Supposing that Truth is a woman—what then? Is there not ground for suspecting that all philosophers, in so far as they have been dogmatists, have failed to understand women? That the terrible seriousness and clumsy importunity with which they have usually paid their addresses to Truth, have been unskilled and unseemly methods for winning a woman?",
+"L'Être et le néant":"La conscience est un être dont l'être est en question dans son être. Entre ce que je suis et ce que je ne suis pas, il y a un petit vide, un rien qui me sépare de moi-même, et c'est dans ce rien que la liberté s'installe.",
+"Summa Theologiae":"Whether God exists? Objection 1. It seems that God does not exist; because if one of two contraries be infinite, the other would be altogether destroyed. But the name God means that He is infinite goodness. If, therefore, God existed, there would be no evil discoverable; but there is evil in the world. Therefore God does not exist.",
+"One Hundred Years of Solitude":"In the house at the end of the river, the years arrived in the same order as the names. Each Aureliano learned to wait, each Úrsula learned to forget, and the rain, when it came, lasted long enough for the dead to find their old chairs and sit down.",
+"Der Prozess":"Jemand musste Josef K. verleumdet haben, denn ohne dass er etwas Böses getan hätte, wurde er eines Morgens verhaftet.",
+"Invisible Man":"They look at the surface and see what they expect to see. I walked through the bright rooms and the dark ones and no one turned. It is not a matter of my skin or my voice. It is a matter of the inner eyes, those eyes with which they look through their physical eyes upon reality.",
+"Beloved":"The house had a way of keeping what was said in it. A pale light stayed on the stairs after supper, and a cold place by the door that no fire reached. Some things you forget; other things stay where they were, waiting for you to come back to them.",
+"Blood Meridian":"The riders crossed the flat country at dusk, small against the red edge of the world. Nothing in that land troubled to witness them. The mountains stood like old arguments, and the night came up out of the ground and took the horses first.",
+"Infinite Jest":"Entertainment, the footnotes say, is a kind of lonely door. The cartridge was labeled with nothing at all. Those who watched it did not speak of it afterward, and those who were asked only smiled and looked toward the screen, which was off.",
+"Things Fall Apart":"The elders sat under the great tree while the evening drums began. A man is judged by what he has built with his hands and by what he has been afraid of. The proverb says that when the moon is shining the cripple becomes hungry for a walk.",
+"Мастер и Маргарита":"Никогда не разговаривайте с неизвестными. В час жаркого весеннего заката на Патриарших прудах появились два гражданина. Первый из них был одет в летнюю серенькую пару, а второй, в чёрном берете, держал в руках трость.",
+"Ficciones":"Imagino una biblioteca sin principio ni fin, cuyas salas se repiten como un espejo cansado. Alguien, en una de ellas, abre un libro y encuentra su propio nombre en la primera página, y comprende, sin sorpresa, que alguien más lo está leyendo.",
+"Il Gattopardo":"Le persiane erano chiuse e la villa dormiva nel caldo. Il Principe guardava le stelle dal terrazzo, sapendo che tutto sarebbe cambiato perché nulla cambiasse, e che il vento di Sicilia avrebbe portato via anche questo.",
+"L'Étranger":"Aujourd'hui, le soleil écrasait la route et la mer faisait un bruit de tôle. Je n'ai pas pleuré. On m'a demandé pourquoi, et je n'ai pas su répondre. C'était un jour pareil aux autres, un peu plus long.",
+"À la recherche du temps perdu":"Longtemps, je me suis couché de bonne heure. Parfois, à peine ma bougie éteinte, mes yeux se fermaient si vite que je n'avais pas le temps de me dire : « Je m'endors. » Et, une demi-heure après, la pensée qu'il était temps de chercher le sommeil m'éveillait.",
+"Voyage au bout de la nuit":"La nuit s'étendait sur le boulevard, longue comme une rue qu'on n'aurait jamais finie. On marchait, on parlait, on se mentait un peu. Chacun portait en lui sa petite lampe, et elle s'éteignait quand on y pensait.",
+"Une si longue lettre":"Chère amie, je reçois ta lettre et j'y réponds dans le silence de ma chambre. Les jours de deuil sont lents. Je me souviens de nous, jeunes, dans la cour de l'école, croyant que le monde nous attendait. Il m'a fallu beaucoup d'années pour comprendre ce qu'il demandait.",
+"Cien años de soledad":"Muchos años después, el recuerdo del patio seguía igual: la sombra del almendro, las hormigas en fila, el hielo que alguien trajo como un milagro. Allí aprendimos que el tiempo no pasa, sino que da vueltas, y que cada nombre vuelve a su casa.",
+"Rayuela":"Se puede leer este libro de dos maneras: en el orden de los capítulos, o saltando de uno a otro como en una rayuela, con el pie en alto y la piedra en la mano. El cielo está al final, pero nadie sabe en qué casilla.",
+"Pedro Páramo":"Vine a Comala porque me dijeron que aquí vivía mi padre. Era el tiempo de la canícula, cuando el aire de agosto sopla caliente, envenenado por el olor podrido de las saponarias. Las calles estaban llenas de murmullos, y nadie dejaba huellas en el polvo.",
+"El Aleph":"En la sótano de la casa, bajo el decimonoveno escalón, hay un punto donde se ven todos los puntos del mundo a la vez: el mar, la arena, un tigre, un jardín, un espejo, la letra de una carta. Ya no puedo contarlo. Las palabras son sucesivas, y aquello fue simultáneo.",
+"अर्थशास्त्रम्":"सुखस्य मूलं धर्मः। धर्मस्य मूलमर्थः। अर्थस्य मूलं राज्यम्। राज्यस्य मूलमिन्द्रियजयः।",
+"योगसूत्र":"अथ योगानुशासनम्। योगश्चित्तवृत्तिनिरोधः। तदा द्रष्टुः स्वरूपेऽवस्थानम्।",
+"ऋग्वेद":"अग्निमीळे पुरोहितं यज्ञस्य देवमृत्विजम्। होतारं रत्नधातमम्। अग्निः पूर्वेभिर्ऋषिभिरीड्यो नूतनैरुत। स देवाँ एह वक्षति।",
+"मेघदूतम्":"कश्चित्कान्ताविरहगुरुणा स्वाधिकारात्प्रमत्तः शापेनास्तङ्गमितमहिमा वर्षभोग्येण भर्तुः। यक्षश्चक्रे जनकतनयास्नानपुण्योदकेषु स्निग्धच्छायातरुषु वसतिं रामगिर्याश्रमेषु।",
+"المقدمة":"اعلم أن التاريخ فن عزيز المذهب، جم الفوائد، شريف الغاية. وإن العمران البشري لا بد له من اجتماع، وللاجتماع من عصبية، وللعصبية من عمر تبلغه ثم تفنى كما تفنى الدول.",
+"كليلة ودمنة":"قال الملك للفيلسوف: اضرب لي مثلاً في الصديق الذي يُخدع بكلام صاحبه. قال الفيلسوف: زعموا أن ثوراً كان يرعى في مرجٍ أخضر، وكان له صاحبٌ من بنات آوى، وفي صحبتهما حكاية.",
+"موسم الهجرة إلى الشمال":"عدت إلى أهلي يا سادتي بعد غيبة طويلة، سبع سنوات على وجه التحديد. وفي ليلة من الليالي رأيت غريباً جالساً في المجلس لم أعرفه، وكان يتكلم عن النيل كأنه يعرفه أكثر مني.",
+"شاهنامه":"به نام خداوند جان و خرد / کزین برتر اندیشه برنگذرد. خداوند نام و خداوند جای / خداوند روزی ده رهنمای.",
+"گلستان":"منت خدای را عز و جل که طاعتش موجب قربت است و به شکر اندرش مزید نعمت. هر نفسی که فرو می‌رود ممد حیات است و چون برمی‌آید مفرح ذات.",
+"بوف کور":"در زندگی زخم‌هایی هست که مثل خوره روح را در انزوا می‌خورد و می‌تراشد. این دردها را نمی‌شود به کسی اظهار کرد، چون همیشه عموم به این اتفاقات عادی باور دارند. من فقط برای سایه‌ام می‌نویسم.",
+"مثنوی معنوی":"بشنو این نی چون شکایت می‌کند / از جدایی‌ها حکایت می‌کند. کز نیستان تا مرا ببریده‌اند / در نفیرم مرد و زن نالیده‌اند.",
+"紅樓夢":"此開卷第一回也。作者自云：曾歷過一番夢幻之後，故將真事隱去，而借通靈說此石頭記一書也。",
+"論語":"子曰：學而時習之，不亦說乎？有朋自遠方來，不亦樂乎？人不知而不慍，不亦君子乎？",
+"莊子":"北冥有魚，其名為鯤。鯤之大，不知其幾千里也。化而為鳥，其名為鵬。鵬之背，不知其幾千里也。怒而飛，其翼若垂天之雲。",
+"西遊記":"花果山頂有一塊仙石，受日月精華，一日迸裂，產一石卵，見風化作一個石猴。那猴在山中與群猴頑耍，渴飲澗泉，饑餐松實。",
+"源氏物語":"いづれの御時にか、女御、更衣あまたさぶらひたまひけるなかに、いとやむごとなき際にはあらぬが、すぐれて時めきたまふありけり。",
+"吾輩は猫である":"吾輩は猫である。名前はまだ無い。どこで生れたかとんと見当がつかぬ。何でも薄暗いじめじめした所でニャーニャー泣いていた事だけは記憶している。",
+"雪国":"夜の汽車の窓に、雪の野と女の顔が重なって映っていた。灯がひとつ、遠くをゆっくりと流れていった。",
+"ፍቅር እስከ መቃብር":"ፍቅር ከሞት በላይ ነው። ልብ የያዘውን ሰው ጊዜም አይለየውም።",
+"Rosa Mistika":"Usiku ule mvua ilinyesha bila kukoma, na Rosa alikaa mlangoni akisikiliza matone. Alijua kuwa kesho mama yake atamwuliza maswali ambayo hayana majibu.",
+"Kinjeketile":"Maji yatakuwa maji. Risasi za wazungu zitageuka maji mbele yetu. Sikieni, enyi watu wa Matumbi: ardhi inalia, na babu zetu wanaamka.",
+"Chaka":"The boy grew in the shadow of his father's kraal, and the wind spoke to him of distant rivers. Among the Zulu elders it was said that a child born with such eyes would one day shake the earth, and the old women lowered their voices.",
+"Tuntematon sotilas":"Kevät tuli rintamalle hitaasti, lumi suli korsujen katoilta, ja miehet puhuivat kotoa ja ruoasta. Illalla joku lauloi hiljaa, ja toinen kertoi vitsin, jonka kaikki olivat kuulleet. Sotaa ei mainittu.",
+"Täällä Pohjantähden alla":"Suo odotti aurinkoa, ja torppari odotti suota. Kun ensimmäinen kuokka iski maahan, Pohjantähti paistoi vielä hetken vaaran yllä, ikään kuin sekin olisi tiennyt, kuinka paljon työtä siinä oli edessä.",
+"Kürk Mantolu Madonna":"Bir kitabın arasında saklanmış eski bir defter vardı. Defterde yazılı olan adam, hayatı boyunca kimseye anlatamadığı şeyi, bir resmin gözlerinde bulmuştu. Resimdeki kadın kürk mantolu ve çok sessizdi."
+});
+
 const BKT={tok:[],pos:0,pn:1,rtl:false,join:" "};
 function bookText(title){const p=PAS[title];let txt=p||(POOL[Math.random()*POOL.length|0]+" "+POOL[Math.random()*POOL.length|0]);
  BKT.rtl=/[؀-ۿ]/.test(txt);const cjk=!/\s/.test(txt.trim())||/[぀-ヿ一-鿿]/.test(txt)&&!/ /.test(txt);BKT.join=cjk?"":" ";BKT.tok=cjk?Array.from(txt):txt.split(/\s+/);BKT.pos=0;BKT.pn=2*(Math.random()*90|0)+1}
@@ -1219,7 +1272,59 @@ function iaTick(dt,t){carryTick(dt,t);
 // --- loop
 const clk=new THREE.Clock();let px=0,pz=3;
 function blocked(x,z){return x>-1.35&&x<1.35&&z>-0.6&&z<0.8||x>1.6&&x<2.4&&z>-.6&&z<.2||(Math.abs(x)<1.1&&z<-2.6)||(x<-3.1&&z>3.05)||(z>3.3&&x>-3.2&&x<-.4)||(x>1.95&&z>1.9)||(x>.1&&x<1.45&&z>3.3)||(x>3.3&&z>-2.3&&z<-1.4)||(x>3.5&&z>.45&&z<1.55)||(x>-.45&&x<.25&&z>3.35)||(x>3.45&&z>-1.15&&z<-.35)||(x>1.3&&x<3.25&&z<-3.2)||bathBlocked(x,z)||(x>1.98&&x<2.52&&z>-3.22&&z<-2.68)||Math.hypot(x+2.75,z-1.15)<.68||[[-2.75,.3],[-2.75,2.0],[-3.6,1.15],[-1.9,1.15]].some(c=>Math.abs(x-c[0])<.25&&Math.abs(z-c[1])<.25)||(x>3.2&&z<-2.4)}
-function loop(){requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime;
+// ---- soccer ball, kicking, breaking ----
+const ball=(()=>{const q=document.createElement("canvas");q.width=128;q.height=64;const g=q.getContext("2d");g.fillStyle="#ecebe6";g.fillRect(0,0,128,64);g.fillStyle="#16161a";
+ for(let i=0;i<6;i++)for(let j=0;j<2;j++){const cx=i*21.3+(j?10:0),cy=j?48:16;g.beginPath();for(let k=0;k<5;k++){const a=k*Math.PI*2/5-Math.PI/2;g.lineTo(cx+Math.cos(a)*8,cy+Math.sin(a)*8)}g.fill()}
+ g.fillRect(0,0,128,5);g.fillRect(0,59,128,5);const t=new THREE.CanvasTexture(q);return new THREE.Mesh(new THREE.SphereGeometry(.11,14,10),new THREE.MeshLambertMaterial({map:t}))})();
+scene.add(ball);const BALL={p:ball.position,v:new THREE.Vector3(),cd:0};
+(()=>{for(let i=0;i<300;i++){const x=(Math.random()-.5)*6.6,z=(Math.random()-.5)*6.6;if(!blocked(x,z)&&surfY(x,z)<.05&&!(x<-1.4&&z<-1.4)&&Math.hypot(x-px,z-pz)>1.5){ball.position.set(x,.13,z);break}}if(!ball.position.y)ball.position.set(.5,.13,1.8)})();
+const bPort=mkPort("ball",[ball],.16,null);
+const _dc=dropCarry;dropCarry=function(){const o=CARRY;_dc();if(o&&o.kind==="ball"&&!CARRY){BALL.v.set(0,0,0);ball.position.y+=.11}};
+const FLY=[],SHARDS=[],shG=new THREE.BoxGeometry(.02,.006,.02);
+function glassSnd(){if(!ac)return;try{const T=ac.currentTime;for(let i=0;i<7;i++){const o=ac.createOscillator();o.type="triangle";o.frequency.value=2200+Math.random()*3500;const g=ac.createGain();g.gain.setValueAtTime(.07,T+i*.025);g.gain.exponentialRampToValueAtTime(.0001,T+i*.025+.12);o.connect(g);g.connect(ac.destination);o.start(T+i*.025);o.stop(T+i*.025+.14)}
+ const b=ac.createBuffer(1,ac.sampleRate*.25|0,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type="highpass";f.frequency.value=4000;const g=ac.createGain();g.gain.value=.12;s.connect(f);f.connect(g);g.connect(ac.destination);s.start(T)}catch(e){}}
+function breakItem(o){const i=PORT.indexOf(o);if(i<0||o.broken)return;o.broken=1;refreshPort(o);const c=o.c.clone(),col=o.kind==="mug"?0xd9d2c4:0x3b5a2c;
+ o.parts.forEach(p=>p.visible=false);if(o.ia)o.ia.off=true;PORT.splice(i,1);const fi=FLY.findIndex(f=>f.o===o);if(fi>=0)FLY.splice(fi,1);
+ for(let k=0;k<14;k++){const m=new THREE.Mesh(shG,new THREE.MeshLambertMaterial({color:col}));m.position.copy(c);m.scale.set(.6+Math.random()*1.6,1,.6+Math.random()*1.6);m.rotation.y=Math.random()*6;
+  m.userData.v=new THREE.Vector3((Math.random()-.5)*2.2,Math.random()*2.2,(Math.random()-.5)*2.2);scene.add(m);SHARDS.push(m);if(SHARDS.length>70){const d=SHARDS.shift();scene.remove(d)}}
+ glassSnd()}
+function flyItem(o,vx,vy,vz){if(o===CARRY)return;if(!FLY.find(f=>f.o===o))FLY.push({o,v:new THREE.Vector3()});FLY.find(f=>f.o===o).v.set(vx,vy,vz);if(o.ia)o.ia.off=true}
+function kickBall(dx,dz,pw,up){BALL.v.set(dx*pw,up,dz*pw);BALL.cd=.3;sfx("thud")}
+function kickAim(bo){if(!started||CARRY||pose||TL||BK.st)return false;const d=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
+ const test=(c,r)=>{const v=c.clone().sub(cam.position),l=v.dot(d);if(l<.1||l>1.9)return false;return Math.sqrt(Math.max(0,v.lengthSq()-l*l))<r};
+ if(test(ball.position,.3)){const fx=-Math.sin(yaw),fz=-Math.cos(yaw);kickBall(fx,fz,6.5,2.4+Math.max(0,pitch)*5);return true}
+ const o=bo?null:pickPort();if(o&&o.kind!=="ball"&&Math.hypot(o.c.x-px,o.c.z-pz)<1.9){const fx=-Math.sin(yaw),fz=-Math.cos(yaw);flyItem(o,fx*4.5,2.2,fz*4.5);sfx("thud");return true}return false}
+addEventListener("keydown",e=>{if(e.code==="KeyK"&&started)kickAim()});
+let _lpx=px,_lpz=pz;
+function physTick(dt){
+ const spd=Math.hypot(px-_lpx,pz-_lpz)/Math.max(dt,.001);const mvx=px-_lpx,mvz=pz-_lpz;_lpx=px;_lpz=pz;
+ BALL.cd=Math.max(0,BALL.cd-dt);
+ if(!(CARRY&&CARRY.kind==="ball")){const p=ball.position,v=BALL.v;
+  if(!pose&&spd>.4&&BALL.cd<=0){const dx=p.x-px,dz=p.z-pz,dd=Math.hypot(dx,dz);if(dd<.42&&p.y<.6){kickBall(dx/dd,dz/dd,Math.max(2.4,spd*2.3),1.1)}}
+  v.y-=9.8*dt;let nx=p.x+v.x*dt,nz=p.z+v.z*dt;
+  if(p.y<.5){if(blocked(nx,p.z)){v.x*=-.5;nx=p.x}if(blocked(p.x,nz)){v.z*=-.5;nz=p.z}}
+  if(Math.abs(nx)>3.88){v.x*=-.6;nx=Math.sign(nx)*3.88}if(Math.abs(nz)>3.88){v.z*=-.6;nz=Math.sign(nz)*3.88}
+  p.x=nx;p.z=nz;p.y+=v.y*dt;const fy=surfY(p.x,p.z)+.11;
+  if(p.y<fy){p.y=fy;if(v.y<-.8){v.y*=-.58;if(v.y>.9)sfx("thud")}else v.y=0;v.x*=1-Math.min(1,dt*(v.y===0?1.1:.2));v.z*=1-Math.min(1,dt*(v.y===0?1.1:.2))}
+  if(p.y>3.2){p.y=3.2;v.y*=-.5}
+  const sp=Math.hypot(v.x,v.z);if(sp>.02){ball.rotation.x+=v.z*dt/.11;ball.rotation.z-=v.x*dt/.11}
+  // ball vs items
+  if(sp>1.3||Math.abs(v.y)>2){for(const o of PORT.slice()){if(o===bPort||o===CARRY)continue;if(FLY.find(f=>f.o===o))continue;const dx=o.c.x-p.x,dz=o.c.z-p.z,dy=o.c.y-p.y;if(Math.hypot(dx,dz)<.2&&Math.abs(dy)<.22){if(o.kind==="mug"||o.kind==="bottle"){breakItem(o);v.x*=.6;v.z*=.6}else{flyItem(o,v.x*.8,1.2,v.z*.8)}}}}
+  refreshPort(bPort)}
+ // walking into loose floor items
+ if(!pose&&spd>.5)for(const o of PORT){if(o===bPort||o===CARRY||FLY.find(f=>f.o===o))continue;if(o.c.y>.3)continue;const dx=o.c.x-px,dz=o.c.z-pz,dd=Math.hypot(dx,dz);if(dd<.38&&dd>.01)flyItem(o,dx/dd*2.6,1.6,dz/dd*2.6)}
+ // flying items
+ for(let i=FLY.length-1;i>=0;i--){const f=FLY[i],o=f.o,v=f.v;if(o===CARRY){FLY.splice(i,1);continue}v.y-=9.8*dt;refreshPort(o);
+  let dx=v.x*dt,dy=v.y*dt,dz=v.z*dt;const cx=o.c.x+dx,cz=o.c.z+dz;if(Math.abs(cx)>3.85)v.x*=-.5,dx=0;if(Math.abs(cz)>3.85)v.z*=-.5,dz=0;if(o.box.min.y<.5&&blocked(cx,o.c.z)){v.x*=-.4;dx=0}if(o.box.min.y<.5&&blocked(o.c.x,cz)){v.z*=-.4;dz=0}
+  o.parts.forEach(p=>{p.position.x+=dx;p.position.y+=dy;p.position.z+=dz;p.rotation.y+=dt*3*Math.hypot(v.x,v.z)*.3});refreshPort(o);
+  const gy=surfY(o.c.x,o.c.z);if(o.box.min.y<gy&&v.y<0){const imp=Math.abs(v.y)+Math.hypot(v.x,v.z)*.5;
+   if((o.kind==="mug"||o.kind==="bottle")&&imp>2.4){breakItem(o);continue}
+   const lift=gy-o.box.min.y;o.parts.forEach(p=>p.position.y+=lift);refreshPort(o);sfx("thud");v.y=0;v.x*=.45;v.z*=.45;
+   if(Math.hypot(v.x,v.z)<.25){FLY.splice(i,1);if(o.ia){o.ia.p.set(o.c.x,o.c.y+.02,o.c.z);o.ia.off=false}if(o.ref&&o.ref.x!==undefined){o.ref.x=o.c.x;o.ref.z=o.c.z}}}}
+ // shards
+ for(const m of SHARDS){const v=m.userData.v;if(!v)continue;v.y-=9.8*dt;m.position.addScaledVector(v,dt);const fy=surfY(m.position.x,m.position.z)+.004;if(m.position.y<fy){m.position.y=fy;v.set(0,0,0);m.userData.v=null}}}
+
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime;physTick(dt);
  if(started){const sp=2.2*dt;let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
   if(keys.ArrowLeft&&!keys.KeyA){yaw+=1.6*dt;r=0}if(keys.ArrowRight&&!keys.KeyD){yaw-=1.6*dt;r=0}
   if(pose&&(f||r)&&poseT>.5)standUp();
