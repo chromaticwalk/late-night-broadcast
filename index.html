@@ -301,21 +301,23 @@ const CATS=[
  {name:"ART",clips:[[["videos/art-h1.webm"],""],[["videos/art-h2.webm"],""],[["videos/art-h3.webm"],""],[["videos/art-h4.webm"],""],[["videos/art-h5.webm"],""],[["videos/art-h6.webm"],""],[["videos/art-h7.webm"],""]]},
  {name:"COMEDY",clips:[[["videos/comedy-h1.webm"],""],[["videos/comedy-h2.webm"],""],[["videos/comedy-h3.webm"],""],[["videos/comedy-h4.webm"],""],[["videos/comedy-h5.webm"],""]]}];
 const NC=CATS.length;let vid=null,vcat=0,vs=0,vtried=0,vdead=false,vready=false,vcur=-1,verr=0,chT=0,vsrc=null,vg=null,vseek=null;const vpos=CATS.map(()=>null);const vi=CATS.map(()=>0);
-function vload(){const list=CATS[vcat].clips[vi[vcat]][0];
- if(!vid){vid=document.createElement("video");vid.crossOrigin="anonymous";vid.playsInline=true;vid.preload="auto";vid.setAttribute("playsinline","");
+function vlist(){const o=[];CATS[vcat].clips[vi[vcat]][0].forEach(u=>{const m=u.replace(/\.webm$/,".mp4");if(TOUCH)o.push(m,u);else o.push(u,m)});return o}
+function vload(){const list=vlist();
+ if(!vid){vid=document.createElement("video");vid.crossOrigin="anonymous";vid.playsInline=true;vid.preload="auto";vid.setAttribute("playsinline","");vid.setAttribute("webkit-playsinline","");vid.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1";document.body.appendChild(vid);
   vid.addEventListener("loadedmetadata",()=>{const d=vid.duration;if(vseek==="rand"){if(isFinite(d)&&d>5)vid.currentTime=Math.random()*Math.max(0,d-15)}else if(typeof vseek==="number"){vid.currentTime=isFinite(d)&&d>0?vseek%d:vseek}vseek=null});
   vid.addEventListener("ended",()=>{vi[vcat]=(vi[vcat]+1)%CATS[vcat].clips.length;vs=0;vseek=null;vload()});
-  vid.addEventListener("error",()=>{vready=false;verr=vid.error?vid.error.code:0;vs++;if(vs>=CATS[vcat].clips[vi[vcat]][0].length){vs=0;vtried++;vseek="rand";vi[vcat]=(vi[vcat]+1)%CATS[vcat].clips.length}if(vtried<CATS[vcat].clips.length)vload();else vdead=true});
+  vid.addEventListener("error",()=>{vready=false;verr=vid.error?vid.error.code:0;vs++;if(vs>=vlist().length){vs=0;vtried++;vseek="rand";vi[vcat]=(vi[vcat]+1)%CATS[vcat].clips.length}if(vtried<CATS[vcat].clips.length)vload();else vdead=true});
   vid.addEventListener("playing",()=>{vready=true;vtried=0;vdead=false})}
  if(ac&&!vsrc){try{vsrc=ac.createMediaElementSource(vid);vg=ac.createGain();vsrc.connect(vg);vg.connect(ac.destination)}catch(e){}}
  if(ac&&ac.state==="suspended")ac.resume();
  vready=false;vid.muted=false;vid.src=list[vs];vid.play().catch(()=>{vid.muted=true;vid.play().catch(()=>{})})}
 addEventListener("keydown",()=>{if(vid&&vid.muted)vid.muted=false});addEventListener("mousedown",()=>{if(vid&&vid.muted)vid.muted=false});
-function vidTick(dist){const cc=ch>=1&&ch<=NC?ch-1:-1;
+let _vpk=0;document.addEventListener("visibilitychange",()=>{if(!document.hidden&&vid&&vid.paused&&vcur>=0)vid.play().catch(()=>{})});
+function vidTick(dist){if(vid&&vcur>=0&&vid.paused&&vid.src&&performance.now()-_vpk>1200){_vpk=performance.now();vid.play().catch(()=>{})}const cc=ch>=1&&ch<=NC?ch-1:-1;
  if(cc!==vcur){if(vcur>=0&&vid)vpos[vcur]={idx:vi[vcur],t:vid.currentTime,at:performance.now()};vcur=cc;if(cc<0){if(vid)vid.pause()}else{vcat=cc;vs=0;vtried=0;vdead=false;const p=vpos[cc];if(p){vi[cc]=p.idx;vseek=p.t+(performance.now()-p.at)/1000}else{vi[cc]=Math.random()*CATS[cc].clips.length|0;vseek="rand"}vload()}}
  if(vid){const v=Math.max(.15,Math.min(1,1.25-dist/6));if(vg){vid.volume=1;vg.gain.value=v*.76}else vid.volume=v*.8}}
 function foot(t){c.fillStyle="#000";c.fillRect(0,0,320,240);
- if(vid&&vready&&vid.readyState>=2){const vw=vid.videoWidth||320,vh=vid.videoHeight||240,s=Math.max(320/vw,240/vh);c.drawImage(vid,(320-vw*s)/2,(240-vh*s)/2,vw*s,vh*s);
+ if(vid&&vid.readyState>=2&&vid.videoWidth>0){const vw=vid.videoWidth||320,vh=vid.videoHeight||240,s=Math.max(320/vw,240/vh);c.drawImage(vid,(320-vw*s)/2,(240-vh*s)/2,vw*s,vh*s);
   }
  else if(vdead){noise();T("NO SIGNAL",160,120,22,"#fff");console.warn("tv: no playable source",CATS[vcat].name,verr)}
  else{noise();T("TUNING...",160,125,16,"rgba(255,255,255,.7)")}
