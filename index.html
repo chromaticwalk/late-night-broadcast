@@ -19,8 +19,8 @@ canvas{display:block;width:100%;height:100%}
 </style></head><body>
 <div id="dot"></div><div id="prompt"></div>
 <div id="intro"><h1>LATE NIGHT BROADCAST</h1>
-<p>You can’t sleep. The TV is on.</p>
-<p><b>Click to begin.</b> Move with WASD, look with the mouse (or drag). Aim at things and press <b>E</b> or click: the TV, the remote, the kitchen, the bed, the couch, the closet, the shelf. <b>Q</b> or right-click puts a book back; <b>F</b> picks up and drops things; move to get up. Best on desktop, with sound.</p><p id="tint" style="display:none"><b>Touch:</b> tap to begin. Left stick walks, drag to look, tap the screen (or E) to use what the dot is on. F take/drop, Q put back / bass note, R bass groove. Best in landscape, with sound. <b>iPhone:</b> Share, then Add to Home Screen, then open it from there for true fullscreen.</p></div>
+<p>The TV never turns off.<br>Best played at night, in the dark, alone, with headphones.</p>
+<p><b>Click to begin.</b><br><span style="opacity:.6">WASD · mouse · E</span></p><p id="tint" style="display:none"><b>Tap to begin.</b><br><span style="opacity:.6">stick walks · drag looks · tap uses<br>iPhone: Share, Add to Home Screen, for fullscreen</span></p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const renderer=new THREE.WebGLRenderer({antialias:false});
@@ -406,7 +406,19 @@ const o=ac.createOscillator();o.frequency.value=58;const g=ac.createGain();g.gai
 const keys={};let yaw=0,pitch=0,started=false,drag=false;
 const TOUCH=("ontouchstart" in window||navigator.maxTouchPoints>0)&&matchMedia("(pointer:coarse)").matches;
 const intro=document.getElementById("intro"),prompt=document.getElementById("prompt");
-intro.onclick=()=>{started=true;document.body.classList.add("go");intro.style.display="none";audio();wakeUp();if(TOUCH){try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||function(){return Promise.resolve()}).call(d);if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}else try{cv.requestPointerLock()}catch(e){}};
+function beginGame(){started=true;document.body.classList.add("go");wakeUp()}
+function storyIntro(){const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#030304;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#cfe6dc;font-family:'Courier New',Courier,monospace;cursor:pointer;padding:24px;transition:opacity 1.6s";
+ const tx=document.createElement("div");tx.style.cssText="font-size:clamp(20px,4.2vw,34px);letter-spacing:.06em;line-height:1.5;max-width:22em;opacity:0;transition:opacity 1.4s;text-shadow:2px 0 rgba(255,50,50,.35),-2px 0 rgba(60,200,255,.35)";
+ const sk=document.createElement("div");sk.textContent="";sk.style.cssText="position:absolute;bottom:6%;font-size:12px;color:#556;opacity:0;transition:opacity 1s";
+ ov.appendChild(tx);ov.appendChild(sk);document.body.appendChild(ov);
+ const L=["Find the key."];let i=0,done=false,tm=[];
+ function finish(){if(done)return;done=true;tm.forEach(clearTimeout);removeEventListener("keydown",skipK);beginGame();ov.style.opacity=0;setTimeout(()=>ov.remove(),1700)}
+ function skipK(){if(performance.now()-t0>1200)finish()}
+ const t0=performance.now();ov.onclick=()=>{if(performance.now()-t0>1200)finish()};addEventListener("keydown",skipK);
+ tm.push(setTimeout(()=>{sk.style.opacity=1},1500));
+ function next(){if(done)return;if(i>=L.length){tm.push(setTimeout(finish,600));return}tx.style.opacity=0;tm.push(setTimeout(()=>{if(done)return;tx.textContent=L[i];tx.style.opacity=1;i++;tm.push(setTimeout(next,3200))},i?700:300))}
+ next()}
+intro.onclick=()=>{intro.style.display="none";audio();storyIntro();if(TOUCH){try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||function(){return Promise.resolve()}).call(d);if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}else try{cv.requestPointerLock()}catch(e){}};
 addEventListener("keydown",e=>{keys[e.code]=1;if(e.code==="KeyE")use()});addEventListener("keyup",e=>keys[e.code]=0);
 cv.addEventListener("mousedown",()=>{drag=true;if(near||nearF||iaCur)use();else try{if(started)cv.requestPointerLock()}catch(e){}});addEventListener("mouseup",()=>drag=false);
 addEventListener("mousemove",e=>{if(!started)return;if(document.pointerLockElement===cv||drag){yaw-=e.movementX*.0025;pitch=Math.max(-1.3,Math.min(1.3,pitch-e.movementY*.0025))}});
@@ -685,6 +697,15 @@ const TX=-2.75,TZ=1.15;
 const candleF=sph(.014,TX+.3,.915,TZ+.05,0xffcc66,1,1.8,1);candleF.material=new THREE.MeshBasicMaterial({color:0xffc060});candleF.visible=false;
 const candleL=new THREE.PointLight(0xffa850,0,2.6);candleL.position.set(TX+.3,1.0,TZ+.05);scene.add(candleL);let candleOn=false;
 IA(TX+.3,.85,TZ+.05,.1,"",()=>{candleOn=!candleOn;candleF.visible=candleOn;sfx("click")});
+// --- the note on the table
+const NOTE=(function(){const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:75;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);cursor:pointer";
+ const p=document.createElement("div");p.style.cssText="background:#e9e4d2;color:#2a2620;width:min(78vw,430px);padding:7% 8%;font-family:'Courier New',Courier,monospace;font-size:clamp(13px,2.6vw,17px);line-height:1.6;transform:rotate(-1.4deg);box-shadow:0 10px 40px #000;white-space:pre-line;border:1px solid #b8b09a";
+ p.textContent="NOTICE TO TENANT\n\nThe locks on this unit will be replaced on the 3rd.\nOld keys will no longer work.\n\n- Management";
+ const h=document.createElement("div");h.textContent="tap to put it down";h.style.cssText="margin-top:1.6em;font-size:.7em;color:#8a8470;text-align:center";p.appendChild(h);d.appendChild(p);document.body.appendChild(d);
+ const o={open:false,show(){o.open=true;d.style.display="flex";sfx("page")},hide(){o.open=false;d.style.display="none";sfx("page")}};
+ d.addEventListener("click",e=>{e.stopPropagation();o.hide()});d.addEventListener("touchstart",e=>{e.stopPropagation()},{passive:true});
+ addEventListener("keydown",e=>{if(o.open){e.stopImmediatePropagation();e.preventDefault();o.hide()}},true);return o})();
+IA(TX+.22,.8,TZ-.28,.16,"",()=>{if(NOTE.open)NOTE.hide();else NOTE.show()});
 [[TX,TZ-.85,TX,TZ-1.5,Math.PI],[TX,TZ+.85,TX,TZ+1.45,0],[TX-.85,TZ,TX-.8,TZ-.95,-Math.PI/2],[TX+.85,TZ,TX+.9,TZ-.95,Math.PI/2]].forEach(c=>IA(c[0],.6,c[1],.28,"",()=>{if(pose===1)standUp();else sit(c[0],c[1],c[2],c[3],c[4])}));
 
 // --- carrying items: F picks up / drops
@@ -1348,7 +1369,7 @@ function iaTick(dt,t){carryTick(dt,t);
 
 // --- loop
 const clk=new THREE.Clock();let px=0,pz=3;
-function blocked(x,z){return x>-1.35&&x<1.35&&z>-0.6&&z<0.8||x>1.6&&x<2.4&&z>-.6&&z<.2||(Math.abs(x)<1.1&&z<-2.6)||(x<-3.1&&z>3.05)||(z>3.3&&x>-3.2&&x<-.4)||(x>1.95&&z>1.9)||(x>.1&&x<1.45&&z>3.3)||(x>3.3&&z>-2.3&&z<-1.4)||(x>3.5&&z>.45&&z<1.55)||(x>-.45&&x<.25&&z>3.35)||(x>3.45&&z>-1.15&&z<-.35)||(x>1.3&&x<3.25&&z<-3.2)||bathBlocked(x,z)||(x>1.98&&x<2.52&&z>-3.22&&z<-2.68)||Math.hypot(x+2.75,z-1.15)<.68||[[-2.75,.3],[-2.75,2.0],[-3.6,1.15],[-1.9,1.15]].some(c=>Math.abs(x-c[0])<.25&&Math.abs(z-c[1])<.25)||(x>3.2&&z<-2.4)}
+function blocked(x,z){return x>-1.35&&x<1.35&&z>-0.6&&z<0.8||x>1.6&&x<2.4&&z>-.6&&z<.2||(Math.abs(x)<1.1&&z<-2.6)||(x<-3.1&&z>3.05)||(z>3.3&&x>-3.2&&x<-.4)||(x>1.95&&z>1.9)||(x>.1&&x<1.45&&z>3.3)||(x>3.3&&z>-2.3&&z<-1.4)||(x>3.5&&z>.45&&z<1.55)||(x>-.45&&x<.25&&z>3.35)||(x>3.45&&z>-1.15&&z<-.35)||Math.hypot(x-3.76,z-.05)<.28||(x>1.3&&x<3.25&&z<-3.2)||bathBlocked(x,z)||(x>1.98&&x<2.52&&z>-3.22&&z<-2.68)||Math.hypot(x+2.75,z-1.15)<.68||[[-2.75,.3],[-2.75,2.0],[-3.6,1.15],[-1.9,1.15]].some(c=>Math.abs(x-c[0])<.25&&Math.abs(z-c[1])<.25)||(x>3.2&&z<-2.4)}
 // ---- soccer ball, kicking, breaking ----
 const ball=(()=>{const q=document.createElement("canvas");q.width=256;q.height=128;const g=q.getContext("2d");g.fillStyle="#f4f2ea";g.fillRect(0,0,256,128);
  const cols=["#1a3f9a","#d42a2a","#e8c030"];
@@ -1472,20 +1493,69 @@ let AGAP,AFEET,AGL;const ADOOR=new THREE.Group();ADOOR.position.set(-3.985,0,-.7
  const pk=cyl(.012,.012,.02,0,1.62,.058,0x222222);scene.remove(pk);pk.rotation.x=Math.PI/2;ADOOR.add(pk);
  A(.09,.05,.01,0,1.8,.056,0xc8aa5a);
 })();
-IA(-3.8,1.1,-.75,.75,"",()=>{sfx("squeak");flash("Find the key.")});
+// --- the key: you find it by not looking
+const STILL={t:0,stage:0,loop:0};let HAVEKEY=false,ENDING=false;
+const KEYM=new THREE.Group();(function(){const br=0xc8a040,mk=(w,h,d,x,y,z)=>{const m=box(w,h,d,x,y,z,br);scene.remove(m);m.material.emissive=new THREE.Color(0x5a4410);KEYM.add(m)};
+ const rg=new THREE.Mesh(new THREE.TorusGeometry(.022,.006,6,14),new THREE.MeshLambertMaterial({color:br,emissive:new THREE.Color(0x5a4410)}));rg.rotation.x=Math.PI/2;rg.position.x=-.055;KEYM.add(rg);
+ mk(.09,.008,.01,0,0,0);mk(.008,.008,.022,.035,0,-.012);mk(.008,.008,.016,.05,0,-.01);mk(.008,.008,.026,.03,0,.015)})();
+KEYM.position.set(-3.97,.012,-.75);KEYM.rotation.y=.12;KEYM.visible=false;scene.add(KEYM);
+const WHT=document.createElement("div");WHT.style.cssText="position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60;transition:opacity 2.6s ease-in";document.body.appendChild(WHT);
+// hinge for the door leaf
+const DH=new THREE.Group(),DWHITE=(function(){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.0,2.08),new THREE.MeshBasicMaterial({color:0xffffff,fog:false}));m.position.set(0,1.04,-.03);m.visible=false;ADOOR.add(m);return m})();
+(function(){const FR=ADOOR.children.slice(0,3);DH.position.set(-.49,0,0);ADOOR.add(DH);ADOOR.children.slice().forEach(c=>{if(FR.includes(c)||c===AGAP||AFEET.includes(c)||c===AGL||c===DH||c===DWHITE)return;ADOOR.remove(c);c.position.x+=.49;DH.add(c)})})();
+function stillReset(){if(STILL.stage===0){STILL.t=0;if(HALL.hold){HALL.hold=false;HALL.lt=4}}}
+["keydown","mousedown","touchstart","touchmove","wheel"].forEach(ev=>addEventListener(ev,stillReset,{passive:true}));
+addEventListener("mousemove",e=>{if(Math.abs(e.movementX||0)+Math.abs(e.movementY||0)>2)stillReset()},{passive:true});
+let _sk=0;
+setInterval(()=>{if(!started||ENDING)return;const dt=.1;
+ if(STILL.stage===0){
+  if(pose===1&&Math.abs(poseX)<1.4&&poseZ<1.2&&!TL){STILL.t+=dt;
+   if(STILL.t>=70&&!STILL.d){STILL.d=1;hallSnd("ding",1)}
+   if(STILL.t>=80&&!HALL.hold){HALL.hold=true;HALL.on=true;HALL.lt=999;HALL.st=null;HALL.fx=.8}
+   if(STILL.t>=108){STILL.stage=1;STILL.t=0;keySeq()}}
+  else{if(STILL.t>0){STILL.t=0;STILL.d=0;if(HALL.hold){HALL.hold=false;HALL.lt=4}}}}
+},100);
+function keySeq(){HALL.hold=true;HALL.on=true;HALL.lt=999;HALL.feet=false;
+ const T=(ms,f)=>setTimeout(f,ms);for(let i=0;i<6;i++)T(i*600,()=>hallSnd("step",.25+i*.15));
+ T(3400,()=>{HALL.feet=true});
+ [0,700,1400].forEach(d=>T(4800+d,()=>hallSnd("knock",1.6)));
+ T(8800,()=>{sfx("scrub");KEYM.visible=true;const t0=performance.now();const iv=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/2200);KEYM.position.x=-3.97+.55*(1-Math.pow(1-k,2));if(k>=1){clearInterval(iv);STILL.stage=2}},30)});
+ T(12200,()=>{HALL.feet=false;for(let i=0;i<5;i++)T(i*650,()=>hallSnd("step",Math.max(.2,1-i*.2)))});
+}
+IA(-3.45,.12,-.75,.4,"",()=>{if(!KEYM.visible||HAVEKEY||STILL.stage<2||ENDING)return;HAVEKEY=true;KEYM.visible=false;sfx("click")});
+function doorUse(){if(ENDING||TL)return;
+ if(!HAVEKEY){sfx("thud");flash("Find the key.");return}
+ ENDING=true;sfx("click");setTimeout(()=>sfx("door"),500);DWHITE.visible=true;let w=0;
+ run(5.2,(t,k)=>{DH.rotation.y=-1.75*ez(Math.min(1,k/.45));if(k>.3&&!w){w=1;WHT.style.transition="opacity 2.6s ease-in";WHT.style.opacity=1}},()=>{
+  DH.rotation.y=0;DWHITE.visible=false;HAVEKEY=false;KEYM.visible=false;KEYM.position.x=-3.97;STILL.t=0;STILL.stage=0;STILL.d=0;STILL.loop++;HALL.hold=false;HALL.feet=false;HALL.on=false;HALL.lt=25;HALL.st=null;
+  wakeUp();WHT.style.transition="opacity 3.2s ease-out";WHT.style.opacity=0;ENDING=false})}
+IA(-3.8,1.1,-.75,.75,"",()=>doorUse());
+// --- standing lamp between the bass and the record player
+const SLP=new THREE.PointLight(0xffc880,0,5);SLP.position.set(3.62,1.5,.05);scene.add(SLP);let slOn=false;
+const slShade=(function(){box(.01,.01,.01,0,0,0,0).visible=false;cyl(.16,.18,.03,3.76,.015,.05,0x1a1a1e);cyl(.012,.012,1.45,3.76,.75,.05,0x2a2a2e);cyl(.02,.02,.05,3.76,1.5,.05,0x2a2a2e);
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(.11,.18,.3,14,1,true),new THREE.MeshLambertMaterial({color:0xe8d4a8,side:THREE.DoubleSide,emissive:new THREE.Color(0x000000)}));m.position.set(3.76,1.62,.05);scene.add(m);
+ const c=cyl(.09,.09,.004,3.76,1.77,.05,0xe8d4a8);c.material.side=THREE.DoubleSide;return m})();
+IA(3.76,1.1,.05,.45,"",()=>{slOn=!slOn;sfx("lamp")});
+setInterval(()=>{SLP.intensity+=((slOn?1.5:0)-SLP.intensity)*.15;slShade.material.emissive.setHex(slOn?0x8a6a2a:0)},30);
 OPN.forEach(o=>IA(o.p.x,o.p.y,o.p.z,o.r,"",()=>{o.tg=o.tg?0:1;sfx(o.k==="door"?"door":"page")}));
 
 // --- the hallway behind the door: flickering light, footsteps, shadows under the door, distant elevator
 const HALL={st:null,t:0,fl:0};
-function hallSnd(kind,vol){if(!ac||!started)return;const d=Math.hypot(px+3.9,pz+.75),v=vol*Math.max(.25,1.2-d*.22),T=ac.currentTime;
- if(kind==="step"||kind==="knock"){const o=ac.createOscillator();o.type="triangle";o.frequency.setValueAtTime(kind==="knock"?150:90,T);o.frequency.exponentialRampToValueAtTime(45,T+.12);const f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=kind==="knock"?420:240;const g=ac.createGain();g.gain.setValueAtTime(v*(kind==="knock"?.5:.28),T);g.gain.exponentialRampToValueAtTime(.0001,T+(kind==="knock"?.16:.14));o.connect(f);f.connect(g);g.connect(ac.destination);o.start(T);o.stop(T+.2)}
+function hallSnd(kind,vol){if(!ac||!started)return;const d=Math.hypot(px+3.9,pz+.75),v=kind==="knock"?vol:vol*Math.max(.25,1.2-d*.22),T=ac.currentTime;
+ if(kind==="step"||kind==="knock"){const o=ac.createOscillator();o.type="triangle";o.frequency.setValueAtTime(kind==="knock"?210:90,T);o.frequency.exponentialRampToValueAtTime(kind==="knock"?70:45,T+.12);const f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=kind==="knock"?1100:240;const g=ac.createGain();g.gain.setValueAtTime(Math.min(1,v*(kind==="knock"?.9:.28)),T);g.gain.exponentialRampToValueAtTime(.0001,T+(kind==="knock"?.22:.14));o.connect(f);f.connect(g);g.connect(ac.destination);o.start(T);o.stop(T+.2)}
  else if(kind==="ding"){[1318,1046].forEach((fr,i)=>{const o=ac.createOscillator();o.type="sine";o.frequency.value=fr;const f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=1800;const g=ac.createGain();g.gain.setValueAtTime(.0001,T+i*.45);g.gain.linearRampToValueAtTime(v*.06,T+i*.45+.02);g.gain.exponentialRampToValueAtTime(.0001,T+i*.45+1.1);o.connect(f);f.connect(g);g.connect(ac.destination);o.start(T+i*.45);o.stop(T+i*.45+1.2)})}}
 function hallStart(){const r=Math.random();if(r<.25){HALL.st={k:"ding",t:0};return}HALL.st={k:r<.65?"pass":"stop",t:0,n:0,dir:Math.random()<.5?1:-1}}
 setInterval(()=>{if(!started||!AGAP)return;const dt=.05;HALL.fl+=dt;
  // fluorescent flicker of the strip + floor glow
- const fk=Math.random()<.02?.3:(Math.random()<.04?.7:1);AGAP.material.color.setRGB(1*fk,.84*fk,.56*fk);AGL.material.opacity=.22*fk;
+ HALL.lt=(HALL.lt===undefined?(Math.random()*20+5):HALL.lt)-dt;if(HALL.on===undefined)HALL.on=false;
+ if(HALL.st&&!HALL.on){HALL.on=true;HALL.lt=12+Math.random()*10;HALL.fx=.8}
+ if(HALL.lt<=0){HALL.on=!HALL.on;HALL.lt=HALL.on?6+Math.random()*16:30+Math.random()*80;HALL.fx=.8}
+ HALL.fx=Math.max(0,(HALL.fx||0)-dt);
+ let fk=HALL.on?(Math.random()<.02?.3:(Math.random()<.04?.7:1)):0;if(HALL.fx>0)fk=Math.random()<.5?fk:(fk?0:1)*.8;
+ AGAP.visible=fk>0.02;AGAP.material.color.setRGB(1*fk,.84*fk,.56*fk);AGL.visible=fk>0.02;AGL.material.opacity=.22*fk;
  const S=HALL.st;
- if(!S){HALL.t+=dt;if(HALL.t>(HALL.gap||18)){HALL.t=0;HALL.gap=28+Math.random()*50;hallStart()}AFEET.forEach(f=>f.visible=false);return}
+ if(HALL.hold){AFEET.forEach((f,j)=>{f.visible=!!HALL.feet;f.position.x=j?.14:-.14});return}
+ if(!S){HALL.t+=dt;if(HALL.t>(HALL.gap||70)){HALL.t=0;HALL.gap=100+Math.random()*160;hallStart()}AFEET.forEach(f=>f.visible=false);return}
  S.t+=dt;
  if(S.k==="ding"){if(S.t<.06)hallSnd("ding",1);if(S.t>2){HALL.st=null}return}
  const step=.6,i=Math.floor(S.t/step);
@@ -1495,9 +1565,9 @@ setInterval(()=>{if(!started||!AGAP)return;const dt=.05;HALL.fl+=dt;
  const w=.62;let x=null;
  if(S.k==="pass"&&i>=5&&i<=9){x=(S.t-5*step)/(4*step)*1.3-.65;if(S.dir<0)x=-x}
  if(S.k==="stop"&&i>=6&&S.t<7*step+5){x=.05}
- AFEET.forEach((f,j)=>{f.visible=x!==null;if(x!==null){f.position.x=x+(j?.14:-.14)+Math.sin(S.t*8)*.02;f.scale.x=1}});
+ AFEET.forEach((f,j)=>{f.visible=x!==null&&HALL.on;if(x!==null){f.position.x=x+(j?.14:-.14)+Math.sin(S.t*8)*.02;f.scale.x=1}});
  if(S.k==="pass"&&S.t>13*step)HALL.st=null;
- if(S.k==="stop"){if(S.t>8.3&&!S.kn){S.kn=1;if(Math.random()<.5){[0,.5,1.0].forEach(d=>setTimeout(()=>hallSnd("knock",1),d*1000))}else{sfx("squeak");setTimeout(()=>sfx("squeak"),350)}}
+ if(S.k==="stop"){if(S.t>8.3&&!S.kn){S.kn=1;if(Math.random()<.5){[0,.5,1.0].forEach(d=>setTimeout(()=>hallSnd("knock",1),d*1000))}else{[0,.5,1.0].forEach(d=>setTimeout(()=>hallSnd("knock",1.2),d*1000))}}
   if(S.t>9.5&&!S.go){S.go=1;S.t=6*step+5+.01;S.n=99;setTimeout(()=>{[1,2,3,4,5].forEach(n=>setTimeout(()=>hallSnd("step",Math.max(.2,1-n*.18)),n*600));HALL.st=null},900)}}
 },50);
 IA(-3.9,WY,WZ,.7,"",()=>{CUR.t=CUR.t>.4&&CUR.t<.6?1:CUR.t>.9?.02:.5;sfx("page");if(CUR.t<.1)setTimeout(()=>sfx("exhale"),200)});
