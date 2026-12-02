@@ -2560,7 +2560,8 @@ var __dropX=1e9,__dropZ=1e9,__dropY=0;
 {const _sy=surfY;surfY=function(x,z){if(Math.abs(x-__dropX)<.003&&Math.abs(z-__dropZ)<.003)return __dropY;return _sy(x,z)}}
 (function(){const rc2=new THREE.Raycaster(),dv=new THREE.Vector3(),nv=new THREE.Vector3(),ov=new THREE.Vector3();
  const vis=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
- function meshes(){const r=[];const walk=o=>{if(o.isMesh){if(vis(o)&&!(o.material&&o.material.transparent&&o.material.opacity<.3&&!o.material.map))r.push(o)}else if(o.isGroup||o.type==="Object3D"||o.type==="Scene"){if(o.visible)o.children.forEach(walk)}};scene.children.forEach(walk);return r}
+ rc2.layers.enable(1);
+ function meshes(){const r=[];const walk=o=>{if(o.isMesh){if(o.userData&&o.userData.merged)return;if(vis(o)&&!(o.material&&o.material.transparent&&o.material.opacity<.3&&!o.material.map))r.push(o)}else if(o.isGroup||o.type==="Object3D"||o.type==="Scene"){if(o.visible)o.children.forEach(walk)}};scene.children.forEach(walk);return r}
  function up(h){if(!h.face)return false;nv.copy(h.face.normal).transformDirection(h.object.matrixWorld);return nv.y>.55}
  function down(x,y,z,list){rc2.set(ov.set(x,y,z),dv.set(0,-1,0));rc2.far=y+.1;const hs=rc2.intersectObjects(list,false);for(const h of hs){if(up(h))return h.point.y}return null}
  aimDrop=function(){scene.updateMatrixWorld(true);const list=meshes();
@@ -2779,5 +2780,42 @@ var JP={y:0,v:0};
  const stk=PORT.filter(o=>o.kind==="plate"&&Math.abs(o.parts[0].position.x+1.78)<.01&&Math.abs(o.parts[0].position.z-3.88)<.01);
  setInterval(()=>{gated.forEach(o=>{if(o===CARRY)return;if(o.parts.length>1){o.r=.15;return}o.r=o.gate()?.15:.001})},150);
  const _tp=takePort;takePort=function(o){if(o&&o.grp&&o.kind==="plate"){o.parts.forEach(p=>{if(p.parent!==scene)scene.attach(p)});o.grp=false}return _tp(o)};
+})();
+
+// --- performance: fuse static furniture into one big mesh (same pixels, far fewer draw calls); anything that ever moves is released
+var MERGE={on:false,metas:[],rec:[],dyn:new Set(),rebuilds:0,meshes:0,log:[]};
+(function(){
+ if(/nomerge/.test(location.search))return;
+ rc.layers.enable(1);
+ const okMat=m=>m&&!Array.isArray(m)&&m.isMeshLambertMaterial&&!m.transparent&&!m.map&&!m.alphaTest&&m.opacity===1&&m.emissive.getHex()===0&&!m.vertexColors&&!m.wireframe&&!m.flatShading&&!m.emissiveMap&&!m.envMap&&!m.lightMap&&!m.aoMap&&!m.bumpMap&&!m.normalMap&&m.depthWrite&&m.depthTest;
+ const chainVis=o=>{while(o&&o!==scene){if(!o.visible)return false;o=o.parent}return !!o};
+ const mats={};const matFor=side=>mats[side]||(mats[side]=new THREE.MeshLambertMaterial({vertexColors:true,side}));
+ const v=new THREE.Vector3(),n=new THREE.Vector3(),nm=new THREE.Matrix3();
+ function teardown(){MERGE.metas.forEach(m=>{scene.remove(m);m.geometry.dispose()});MERGE.metas=[];MERGE.rec.forEach(r=>r.o.layers.set(0));MERGE.rec=[]}
+ function build(){
+  scene.updateMatrixWorld(true);const cands=[];
+  scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh)return;if(o.userData&&o.userData.merged)return;if(MERGE.dyn.has(o))return;if(!okMat(o.material))return;const g=o.geometry;if(!g||!g.attributes.position||!g.attributes.normal||(g.morphAttributes&&Object.keys(g.morphAttributes).length))return;if(!chainVis(o))return;if(o.matrixWorld.determinant()<=0)return;if(o.layers.mask!==1)return;cands.push(o)});
+  cands.sort((a,b)=>a.material.id-b.material.id||a.id-b.id);
+  const bySide={};cands.forEach(o=>(bySide[o.material.side]=bySide[o.material.side]||[]).push(o));
+  MERGE.meshes=0;
+  Object.keys(bySide).forEach(side=>{const list=bySide[side];let nv=0,ni=0;list.forEach(o=>{const g=o.geometry;nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count});
+   const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),col=new Float32Array(nv*3),idx=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let vo=0,io=0;
+   list.forEach(o=>{const g=o.geometry,P=g.attributes.position,N=g.attributes.normal,m=o.matrixWorld,c=o.material.color;nm.getNormalMatrix(m);
+    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m);n.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();const j=(vo+i)*3;pos[j]=v.x;pos[j+1]=v.y;pos[j+2]=v.z;nor[j]=n.x;nor[j+1]=n.y;nor[j+2]=n.z;col[j]=c.r;col[j+1]=c.g;col[j+2]=c.b}
+    if(g.index){for(let i=0;i<g.index.count;i++)idx[io++]=g.index.getX(i)+vo}else{for(let i=0;i<P.count;i++)idx[io++]=vo+i}vo+=P.count;
+    const ch=[];let a=o;while(a&&a!==scene){ch.push(a);a=a.parent}MERGE.rec.push({o,ch,m:o.matrixWorld.elements.slice(),c:c.getHex(),op:o.material.opacity,pv:g.attributes.position.version,mat:o.material});o.layers.set(1)});
+   const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(pos,3));geo.setAttribute("normal",new THREE.BufferAttribute(nor,3));geo.setAttribute("color",new THREE.BufferAttribute(col,3));geo.setIndex(new THREE.BufferAttribute(idx,1));
+   const mesh=new THREE.Mesh(geo,matFor(+side));mesh.userData.merged=true;mesh.matrixAutoUpdate=false;mesh.frustumCulled=false;scene.add(mesh);MERGE.metas.push(mesh);MERGE.meshes+=list.length});
+  MERGE.on=true}
+ function check(){let bad=null;const R=MERGE.rec;
+  for(let i=0;i<R.length;i++){const r=R[i],o=r.o;let b=false;
+   for(let k=0;k<r.ch.length;k++){if(!r.ch[k].visible){b=true;break}}
+   if(!b){const e=o.matrixWorld.elements,m=r.m;for(let k=0;k<16;k++){if(e[k]!==m[k]){b=true;break}}}
+   if(!b&&(o.material!==r.mat||o.material.color.getHex()!==r.c||o.material.opacity!==r.op||o.material.emissive.getHex()!==0||o.material.transparent||o.geometry.attributes.position.version!==r.pv))b=true;
+   if(b){(bad=bad||[]).push(o);if(MERGE.log.length<40&&!MERGE.why)MERGE.why=[];if(MERGE.why&&MERGE.why.length<40){let w="";for(let k=0;k<r.ch.length;k++)if(!r.ch[k].visible){w="vis@"+k;break}if(!w){const e=o.matrixWorld.elements;for(let k=0;k<16;k++)if(e[k]!==r.m[k]){w="mat"+k+":"+r.m[k].toFixed(3)+">"+e[k].toFixed(3);break}}if(!w)w="mat/geo/color";MERGE.why.push(w+" par="+(o.parent&&o.parent.type)+" depth="+r.ch.length+" col="+r.c.toString(16))}}}
+  if(bad){bad.forEach(o=>MERGE.dyn.add(o));MERGE.rebuilds++;if(MERGE.log.length<30)MERGE.log.push(bad.length+"x "+(bad[0].name||bad[0].type)+"@"+bad[0].position.x.toFixed(2)+","+bad[0].position.y.toFixed(2)+","+bad[0].position.z.toFixed(2));
+   MERGE.on=false;teardown();if(MERGE.rebuilds<60)build();else MERGE.gaveUp=true}}
+ const _um=scene.updateMatrixWorld.bind(scene);let busy=false;scene.updateMatrixWorld=function(f){_um(f);if(MERGE.on&&!busy){busy=true;try{check()}finally{busy=false}}};
+ const t0=setInterval(()=>{if(started&&!TL&&!MERGE.on&&!document.hidden){clearInterval(t0);setTimeout(()=>{try{build()}catch(e){console.log("merge failed",e);MERGE.on=false;teardown()}},1800)}},300);
 })();
 </script></body></html>
